@@ -68,11 +68,11 @@ jobs:
           path: gitleaks-report.json
           retention-days: 30
           if-no-files-found: warn
- Test:
-  runs-on: self-hosted
-  steps:
-   - name: Maven compile
-     run: mvn test
+  Test:
+    runs-on: self-hosted
+    steps:
+    - name: Maven compile
+      run: mvn test
     
   
           
