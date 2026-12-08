@@ -1,4 +1,5 @@
 # github-action-repo
+
 Scan	What it checks
 Trivy FS	Source code and application dependencies
 Trivy Image	Docker image OS packages and application dependencies
