@@ -1,3 +1,6 @@
+**Sonar docker image**
+ docker run -d --name sonar -p 9000:9000 sonarqube:2025.1-developer
+
 # github-action-repo
 
 Scan	What it checks
