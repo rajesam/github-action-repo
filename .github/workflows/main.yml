@@ -51,7 +51,25 @@ jobs:
         path: trivy-report.json
         retention-days: 30
     
-  
+    - name: Install Gitleaks
+      run: |
+         sudo apt-get update
+         sudo apt-get install -y gitleaks
+    - name: Gitleaks Secret Scan
+      run: |
+          gitleaks git . \
+            --report-format json \
+            --report-path gitleaks-report.json \
+            --exit-code 1
+
+    - name: Upload Gitleaks Report
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+          name: gitleaks-security-report
+          path: gitleaks-report.json
+          retention-days: 30
+          if-no-files-found: warn
    
         
     
