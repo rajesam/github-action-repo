@@ -2,6 +2,8 @@ name: githubactionsam1_pro
 on:
   push:
     branches: ["main"]
+permissions:
+  contents: read
 jobs:
   compile:
     runs-on: ubuntu-latest
@@ -22,6 +24,31 @@ jobs:
 
     - name: Build Maven Application
       run: mvn compile
+
+  Security-checks:
+    runs-on: ubuntu-latest
+    steps:
+    - name: code checkout
+      uses: actions/checkout@v4
+    - name: Trivy Installtion
+      run: | 
+           sudo apt-get install wget gnupg
+           wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | gpg --dearmor | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
+           echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb generic main" | sudo tee -a /etc/apt/sources.list.d/trivy.list
+           sudo apt-get update
+           sudo apt-get install trivy
+    - name: Trivy file system scan
+      run: trivy fs --format table -o fs-report.json .
+    # 5. Upload Trivy report as an artifact
+    - name: Upload Trivy Scan Report
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: trivy-security-report
+        path: trivy-report.json
+        retention-days: 30
+    
+  
    
         
     
