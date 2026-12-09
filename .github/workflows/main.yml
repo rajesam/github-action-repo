@@ -101,7 +101,14 @@
             cache: maven
 
         - name: Maven Build
-          run: mvn clean package
+          run: mvn package
+          
+        - name: Upload JAR Artifact
+          uses: actions/upload-artifact@v4
+          with:
+            name: java-application
+            path: target/*.jar
+
 
         - name: SonarQube Scan
           uses: SonarSource/sonarqube-scan-action@v8.3.0
@@ -117,3 +124,8 @@
           env:
             SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
             SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+
+   
+            
+        
+       
