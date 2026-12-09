@@ -14,7 +14,7 @@ class BankappApplicationTests {
 
     @Test
     void anotherSampleTest() {
-        String message = "Hello, BankApp!";
+        String message = "Hello, BankApp users!";
         assertNotNull(message, "Message should not be null");
         assertTrue(message.contains("BankApp"), "Message should contain 'BankApp'");
     }
