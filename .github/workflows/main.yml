@@ -1,120 +1,120 @@
-name: githubactionsam1_pro
-on:
-  push:
-    branches: ["main"]
-permissions:
-  contents: read
-jobs:
-  compile:
-    runs-on: ubuntu-latest
-    steps:
-    - name: code checkout
-      uses: actions/checkout@v4
-    - name: Set up JDK 17
-      uses: actions/setup-java@v5
-      with:
-        java-version: '17'
-        distribution: 'temurin'
-        cache: maven
-    - name: Check Java Version
-      run: java -version
+    name: githubactionsam1_pro
+    on:
+      push:
+        branches: ["main"]
+    permissions:
+      contents: read
+    jobs:
+      compile:
+        runs-on: ubuntu-latest
+        steps:
+        - name: code checkout
+          uses: actions/checkout@v4
+        - name: Set up JDK 17
+          uses: actions/setup-java@v5
+          with:
+            java-version: '17'
+            distribution: 'temurin'
+            cache: maven
+        - name: Check Java Version
+          run: java -version
 
-    - name: Check Maven Version
-      run: mvn -version
+        - name: Check Maven Version
+          run: mvn -version
 
-    - name: Build Maven Application
-      run: mvn compile
+        - name: Build Maven Application
+          run: mvn compile
 
-  Security-checks:
-    runs-on: ubuntu-latest
-    needs: compile
-    steps:
-    - name: code checkout
-      uses: actions/checkout@v4
-    - name: Trivy Filesystem Scan
-      uses: aquasecurity/trivy-action@v0.36.0
-      with:
-         scan-type: 'fs'
-         scan-ref: '.'
-         format: 'json'
-         output: 'trivy-report.json'
-         severity: 'CRITICAL,HIGH,MEDIUM,LOW'
-         exit-code: '0'
+      Security-checks:
+        runs-on: ubuntu-latest
+        needs: compile
+        steps:
+        - name: code checkout
+          uses: actions/checkout@v4
+        - name: Trivy Filesystem Scan
+          uses: aquasecurity/trivy-action@v0.36.0
+          with:
+             scan-type: 'fs'
+             scan-ref: '.'
+             format: 'json'
+             output: 'trivy-report.json'
+             severity: 'CRITICAL,HIGH,MEDIUM,LOW'
+             exit-code: '0'
     
-    - name: Trivy file system scan
-      run: trivy fs --format table -o fs-report.json .
-    # 5. Upload Trivy report as an artifact
-    - name: Upload Trivy Scan Report
-      uses: actions/upload-artifact@v4
-      if: always()
-      with:
-        name: trivy-security-report
-        path: trivy-report.json
-        retention-days: 30
+        - name: Trivy file system scan
+          run: trivy fs --format table -o fs-report.json .
+        # 5. Upload Trivy report as an artifact
+        - name: Upload Trivy Scan Report
+          uses: actions/upload-artifact@v4
+          if: always()
+          with:
+            name: trivy-security-report
+            path: trivy-report.json
+            retention-days: 30
     
-    - name: Install Gitleaks
-      run: |
-         sudo apt-get update
-         sudo apt-get install -y gitleaks
-    - name: Gitleaks Code Scan
-      run: gitleaks detect source . -r gitleaks-report.json -f json
+        - name: Install Gitleaks
+          run: |
+             sudo apt-get update
+             sudo apt-get install -y gitleaks
+        - name: Gitleaks Code Scan
+          run: gitleaks detect source . -r gitleaks-report.json -f json
 
 
-    - name: Upload Gitleaks Report
-      uses: actions/upload-artifact@v4
-      if: always()
-      with:
-          name: gitleaks-security-report
-          path: gitleaks-report.json
-          retention-days: 30
-          if-no-files-found: warn
-  Test:
-    runs-on: ubuntu-latest
-    needs: Security-checks
-    steps:
-    - name: code checkout
-      uses: actions/checkout@v4
-    - name: Set up JDK 17
-      uses: actions/setup-java@v5
-      with:
-        java-version: '17'
-        distribution: 'temurin'
-        cache: maven
-    - name: Maven compile
-      run: mvn test
+        - name: Upload Gitleaks Report
+          uses: actions/upload-artifact@v4
+          if: always()
+          with:
+              name: gitleaks-security-report
+              path: gitleaks-report.json
+              retention-days: 30
+              if-no-files-found: warn
+      Test:
+        runs-on: ubuntu-latest
+        needs: Security-checks
+        steps:
+        - name: code checkout
+          uses: actions/checkout@v4
+        - name: Set up JDK 17
+          uses: actions/setup-java@v5
+          with:
+            java-version: '17'
+            distribution: 'temurin'
+            cache: maven
+        - name: Maven compile
+          run: mvn test
     
  
- Build_and_scan:
-  runs-on: ubuntu-latest
-  needs: Test
+     Build_and_scan:
+      runs-on: ubuntu-latest
+      needs: Test
 
-  steps:
-    - name: Checkout source code
-      uses: actions/checkout@v4
-      with:
-        fetch-depth: 0
+      steps:
+        - name: Checkout source code
+          uses: actions/checkout@v4
+          with:
+            fetch-depth: 0
 
-    - name: Set up JDK 17
-      uses: actions/setup-java@v5
-      with:
-        java-version: '17'
-        distribution: 'temurin'
-        cache: maven
+        - name: Set up JDK 17
+          uses: actions/setup-java@v5
+          with:
+            java-version: '17'
+            distribution: 'temurin'
+            cache: maven
 
-    - name: Maven Build
-      run: mvn clean package
+        - name: Maven Build
+          run: mvn clean package
 
-    - name: SonarQube Scan
-      uses: SonarSource/sonarqube-scan-action@v8.3.0
-      env:
-        SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        - name: SonarQube Scan
+          uses: SonarSource/sonarqube-scan-action@v8.3.0
+          env:
+            SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+            SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
 
-    - name: SonarQube Quality Gate Check
-      id: sonarqube-quality-gate-check
-      uses: sonarsource/sonarqube-quality-gate-action@master
-      with:
-        pollingTimeoutSec: 600
-      env:
-        SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        - name: SonarQube Quality Gate Check
+          id: sonarqube-quality-gate-check
+          uses: sonarsource/sonarqube-quality-gate-action@master
+          with:
+            pollingTimeoutSec: 600
+          env:
+            SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+            SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
